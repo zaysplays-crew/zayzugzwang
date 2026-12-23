@@ -38,7 +38,7 @@ interface CacheRow {
   fetched_at: number;
 }
 
-type Answer = { changed: false } | { changed: true; json: unknown; etag: string | null };
+type Answer = { changed: false } | { changed: true; json: unknown; etag: string | null; seen: string };
 
 /** Must only be called while holding the gate. */
 async function request(env: Env, path: string, etag: string | null): Promise<Answer> {
@@ -57,7 +57,10 @@ async function request(env: Env, path: string, etag: string | null): Promise<Ans
   if (response.status === 304) return { changed: false };
   if (response.ok) {
     try {
-      return { changed: true, json: await response.json(), etag: response.headers.get("ETag") };
+      const h = response.headers;
+      // Cache details only: no names, codes or IDs.
+      const seen = `cache=${h.get("cf-cache-status") ?? "?"} age=${h.get("age") ?? "-"} modified=${h.get("last-modified") ?? "-"}`;
+      return { changed: true, json: await response.json(), etag: h.get("ETag"), seen };
     } catch {
       throw new BadResponseError();
     }
@@ -80,6 +83,7 @@ export async function fetchForLinking(
 ): Promise<{ profile: Profile; location: string }> {
   const answer = await withGate(env.DB, () => request(env, encodeURIComponent(username), null));
   if (!answer.changed) throw new BadResponseError();
+  console.log("ownership check:", answer.seen);
   return { profile: parseProfile(answer.json), location: parseLocation(answer.json) };
 }
 
