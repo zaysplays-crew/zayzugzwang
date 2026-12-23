@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zaysplays-chess-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  // Request logs stay off; the bot logs only short error names.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": { "GUILD_ID": "758426853798051850" },
+  "secrets": { "required": ["DISCORD_PUBLIC_KEY", "CHESS_CONTACT"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zaysplays-chess-bot",
+      // Replaced with the real id once the database is created.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

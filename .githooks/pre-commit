@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks env files, which may hold secrets. Templates ending in .example are fine.
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.(env|dev\.vars)[^/]*$' | grep -vE '\.example$')
+if [ -n "$blocked" ]; then
+  echo "Commit blocked: these files may contain secrets:" >&2
+  echo "$blocked" >&2
+  exit 1
+fi

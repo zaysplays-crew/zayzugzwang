@@ -1,0 +1,10 @@
+# Copy to .dev.vars (gitignored) and fill in.
+# From the Discord application's General Information page:
+DISCORD_PUBLIC_KEY=
+DISCORD_APPLICATION_ID=
+# Only used by `npm run register` on your PC. The Worker never needs it:
+DISCORD_BOT_TOKEN=
+# Chess.com username that Chess.com can contact about the bot:
+CHESS_CONTACT=
+# Same server as in wrangler.jsonc:
+GUILD_ID=758426853798051850

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+coverage/
+*.log
+
+# Secrets: only the .example files may be committed
+.env*
+.dev.vars*
+!.env.example
+!.dev.vars.example
