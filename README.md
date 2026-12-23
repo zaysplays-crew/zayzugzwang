@@ -8,10 +8,10 @@ A small Discord bot for the "That guy...Hoezaay" server. Connect your Chess.com 
 
 | Command | What it does |
 |---|---|
-| `/link` | Connect your Chess.com account |
-| `/profile` | See your ratings, or pick a member to see theirs |
-| `/unlink` | Disconnect and delete everything saved about you |
-| `/help` | A quick reminder of all this |
+| `/zz-link` | Connect your Chess.com account |
+| `/zz-profile` | See your ratings, or pick a member to see theirs |
+| `/zz-unlink` | Disconnect and delete everything saved about you |
+| `/zz-help` | A quick reminder of all this |
 
 **How linking works:** the bot gives you a short code. Put it in the Location box of your Chess.com profile, tap **Check now**, and once it's found you can change your Location back. This proves the account is really yours. Chess.com can take from a few minutes to a day to show the change.
 

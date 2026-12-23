@@ -5,6 +5,7 @@ import {
 } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { vi } from "vitest";
+import { NAMES, type CommandKey } from "../src/commands/names.ts";
 import worker from "../src/index.ts";
 
 export { env };
@@ -105,10 +106,10 @@ export async function send(payload: object, tamper = false): Promise<Response> {
 
 export function command(
   userId: string,
-  name: string,
+  key: CommandKey,
   options: { name: string; type: number; value: string }[] = [],
 ): object {
-  return { type: 2, guild_id: env.GUILD_ID, member: { user: { id: userId } }, data: { type: 1, name, options } };
+  return { type: 2, guild_id: env.GUILD_ID, member: { user: { id: userId } }, data: { type: 1, name: NAMES[key], options } };
 }
 
 export const linkCommand = (userId: string, username: string): object =>

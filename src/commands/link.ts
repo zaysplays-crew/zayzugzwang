@@ -10,6 +10,7 @@ import {
   type Pending,
 } from "../db.ts";
 import { now, type Message, type Reply } from "../discord.ts";
+import { slash } from "./names.ts";
 import type { Env } from "../env.ts";
 import { friendlyError } from "../errors.ts";
 import {
@@ -27,7 +28,7 @@ function instructions(pending: CodeInfo, note?: string): Message {
   const lines = [
     `Let's check that **\`${pending.chess_username}\`** is yours.`,
     `1. On Chess.com, open your profile settings.\n2. Put this code in the **Location** box and save:\n\`\`\`${pending.code}\`\`\`3. Wait about a minute after saving, then come back and tap **Check now**. Tapping too early can make the wait longer.`,
-    `Chess.com keeps copies of profiles, so it can take a few minutes, a few hours, or up to a day to show the change. You don't have to wait here: close Discord and tap **Check now** later. Your code works until <t:${Math.floor(pending.expires_at / 1000)}:f>. If this message disappears, run \`/link\` again to get the same code back.`,
+    `Chess.com keeps copies of profiles, so it can take a few minutes, a few hours, or up to a day to show the change. You don't have to wait here: close Discord and tap **Check now** later. Your code works until <t:${Math.floor(pending.expires_at / 1000)}:f>. If this message disappears, run ${slash("link")} again to get the same code back.`,
   ];
   if (note) lines.push(note);
   return {
@@ -57,7 +58,7 @@ export async function link(env: Env, userId: string, input: string): Promise<Rep
     });
   }
   if ((await getLinkedUsername(env.DB, userId)) === username) {
-    return now({ content: `You're already linked to \`${username}\`. Try \`/profile\`.` });
+    return now({ content: `You're already linked to \`${username}\`. Try ${slash("profile")}.` });
   }
   const existing = await getPending(env.DB, userId, Date.now());
   if (existing?.chess_username === username) return now(instructions(existing));
@@ -83,7 +84,7 @@ async function check(env: Env, userId: string): Promise<Message> {
   const time = Date.now();
   const pending = await getPending(env.DB, userId, time);
   if (!pending) {
-    return { content: "That code is no longer active. Run `/link` to start again." };
+    return { content: `That code is no longer active. Run ${slash("link")} to start again.` };
   }
   if (time - pending.last_checked_at < CHECK_COOLDOWN_MS) {
     return instructions(pending, "I only just checked. Give it a little longer, then try again.");
@@ -106,9 +107,9 @@ async function check(env: Env, userId: string): Promise<Message> {
     );
   }
   if (!(await completeLink(env.DB, userId, pending, Date.now()))) {
-    return { content: "That code is no longer active. Run `/link` to start again." };
+    return { content: `That code is no longer active. Run ${slash("link")} to start again.` };
   }
   return {
-    content: `✅ You're linked to \`${pending.chess_username}\`! You can change your Location back now. Try \`/profile\` to see your ratings.`,
+    content: `✅ You're linked to \`${pending.chess_username}\`! You can change your Location back now. Try ${slash("profile")} to see your ratings.`,
   };
 }

@@ -8,6 +8,7 @@ import {
 } from "discord-api-types/v10";
 import { help } from "./commands/help.ts";
 import { CHECK_BUTTON, checkLink, link } from "./commands/link.ts";
+import { NAMES, slash } from "./commands/names.ts";
 import { profile } from "./commands/profile.ts";
 import { cancelUnlink, confirmUnlink, unlink, UNLINK_CANCEL, UNLINK_CONFIRM } from "./commands/unlink.ts";
 import { deleteExpiredPending } from "./db.ts";
@@ -38,23 +39,23 @@ async function route(env: Env, interaction: APIInteraction): Promise<Reply> {
   ) {
     const { name, options = [] } = interaction.data;
     switch (name) {
-      case "help":
+      case NAMES.help:
         return help();
-      case "unlink":
+      case NAMES.unlink:
         return unlink(env, userId);
-      case "link": {
+      case NAMES.link: {
         const option = options.find((o) => o.name === "username");
         const value = option?.type === ApplicationCommandOptionType.String ? option.value : "";
         return link(env, userId, value);
       }
-      case "profile": {
+      case NAMES.profile: {
         const option = options.find((o) => o.name === "member");
         const target = option?.type === ApplicationCommandOptionType.User ? option.value : userId;
         return profile(env, userId, target);
       }
     }
   }
-  return now({ content: "I don't know that command. Try `/help`." });
+  return now({ content: `I don't know that command. Try ${slash("help")}.` });
 }
 
 async function finish(

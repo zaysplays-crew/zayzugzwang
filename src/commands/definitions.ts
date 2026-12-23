@@ -2,10 +2,11 @@ import {
   ApplicationCommandOptionType,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord-api-types/v10";
+import { NAMES } from "./names.ts";
 
 export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
   {
-    name: "link",
+    name: NAMES.link,
     description: "Connect your Chess.com account",
     options: [
       {
@@ -17,9 +18,9 @@ export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
       },
     ],
   },
-  { name: "unlink", description: "Disconnect your Chess.com account and delete your saved data" },
+  { name: NAMES.unlink, description: "Disconnect your Chess.com account and delete your saved data" },
   {
-    name: "profile",
+    name: NAMES.profile,
     description: "See a member's chess ratings",
     options: [
       {
@@ -29,5 +30,5 @@ export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
       },
     ],
   },
-  { name: "help", description: "What this bot can do" },
+  { name: NAMES.help, description: "What this bot can do" },
 ];

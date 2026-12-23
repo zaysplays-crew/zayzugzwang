@@ -2,6 +2,7 @@ import { ButtonStyle, ComponentType } from "discord-api-types/v10";
 import { deleteMember, hasMemberData } from "../db.ts";
 import { now, type Message, type Reply } from "../discord.ts";
 import type { Env } from "../env.ts";
+import { slash } from "./names.ts";
 
 export const UNLINK_CONFIRM = "unlink:confirm";
 export const UNLINK_CANCEL = "unlink:cancel";
@@ -13,7 +14,7 @@ export async function unlink(env: Env, userId: string): Promise<Reply> {
   if (!(await hasMemberData(env.DB, userId))) return now({ content: NOTHING });
   return now({
     content:
-      "Disconnect your Chess.com account and delete everything I've saved about you?\n\nYour ratings will stop showing in `/profile`. You can link again whenever you like.",
+      `Disconnect your Chess.com account and delete everything I've saved about you?\n\nYour ratings will stop showing in ${slash("profile")}. You can link again whenever you like.`,
     components: [
       {
         type: ComponentType.ActionRow,

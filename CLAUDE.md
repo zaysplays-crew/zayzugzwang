@@ -25,7 +25,7 @@ Discord bot for one server. Links members to their Chess.com accounts and shows 
 ## Decisions (24 Dec 2026)
 - Cloudflare Workers + D1 on the server's existing account, with this bot's own Worker and database.
 - Ownership proof: a code in the public Location field, valid 48 h. Official Chess.com login is a possible later upgrade.
-- /profile replies are public; /link, /unlink and /help are private.
+- Commands are named `/zz-link`, `/zz-profile`, `/zz-unlink` and `/zz-help` (24 Dec 2026), so they stand out among the server's many bots. Names live only in `src/commands/names.ts`. /zz-profile replies are public; the others are private.
 - User-Agent contact is a Chess.com username in the `CHESS_CONTACT` secret. A deploy requires it.
 - Install with the `applications.commands` scope only: no bot permissions, no intents.
 - During linking, the typed username's public profile is fetched to check the code. Nothing from it is stored until ownership is proven.

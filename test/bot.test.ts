@@ -1,3 +1,4 @@
+import { COMMANDS } from "../src/commands/definitions.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addLink, ALICE, BOB, checkButton, command, count, env, linkCommand, mockNetwork, onePlayer,
@@ -63,6 +64,24 @@ describe("requests", () => {
   it("says it isn't official in /help", async () => {
     const answer = await reply(command(ALICE, "help"));
     expect(answer.data?.embeds?.[0]?.description).toContain("Not affiliated with Chess.com");
+  });
+});
+
+describe("command names", () => {
+  it("follow Discord's rules and start with zz-", () => {
+    for (const { name } of COMMANDS) expect(name).toMatch(/^zz-[a-z0-9-]{1,28}$/);
+  });
+
+  it("are all handled", async () => {
+    for (const { name } of COMMANDS) {
+      const answer = await reply({ ...command(ALICE, "help"), data: { type: 1, name, options: [] } });
+      expect(answer.data?.content ?? "").not.toContain("don't know that command");
+    }
+  });
+
+  it("are not handled under their old names", async () => {
+    const answer = await reply({ ...command(ALICE, "help"), data: { type: 1, name: "link", options: [] } });
+    expect(answer.data?.content).toContain("don't know that command");
   });
 });
 
