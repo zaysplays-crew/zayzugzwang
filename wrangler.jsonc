@@ -11,8 +11,7 @@
     {
       "binding": "DB",
       "database_name": "zaysplays-chess-bot",
-      // Replaced with the real id once the database is created.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "1c598177-d5e1-4aaf-a20e-fc2cca36c95b",
       "migrations_dir": "migrations"
     }
   ]
