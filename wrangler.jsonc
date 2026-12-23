@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "zaysplays-chess-bot",
+  "name": "zayzugzwang",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   // Request logs stay off; the bot logs only short error names.
