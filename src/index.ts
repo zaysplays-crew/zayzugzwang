@@ -9,7 +9,7 @@ import {
 import { help } from "./commands/help.ts";
 import { CHECK_BUTTON, checkLink, link } from "./commands/link.ts";
 import { profile } from "./commands/profile.ts";
-import { unlink } from "./commands/unlink.ts";
+import { cancelUnlink, confirmUnlink, unlink, UNLINK_CANCEL, UNLINK_CONFIRM } from "./commands/unlink.ts";
 import { deleteExpiredPending } from "./db.ts";
 import { editReply, isFromDiscord, now, toResponse, type Message, type Reply } from "./discord.ts";
 import type { Env } from "./env.ts";
@@ -28,7 +28,10 @@ async function route(env: Env, interaction: APIInteraction): Promise<Reply> {
   await deleteExpiredPending(env.DB, Date.now());
 
   if (interaction.type === InteractionType.MessageComponent) {
-    if (interaction.data.custom_id === CHECK_BUTTON) return checkLink(env, userId);
+    const button = interaction.data.custom_id;
+    if (button === CHECK_BUTTON) return checkLink(env, userId);
+    if (button === UNLINK_CONFIRM) return confirmUnlink(env, userId);
+    if (button === UNLINK_CANCEL) return cancelUnlink();
   } else if (
     interaction.type === InteractionType.ApplicationCommand &&
     interaction.data.type === ApplicationCommandType.ChatInput

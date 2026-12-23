@@ -90,6 +90,18 @@ export async function completeLink(
   return (results[2]?.meta.changes ?? 0) > 0;
 }
 
+/** True if anything at all is stored about the member. */
+export async function hasMemberData(db: D1Database, userId: string): Promise<boolean> {
+  const found = await db
+    .prepare(
+      `SELECT EXISTS (SELECT 1 FROM links WHERE discord_user_id = ?1)
+           OR EXISTS (SELECT 1 FROM pending WHERE discord_user_id = ?1) AS found`,
+    )
+    .bind(userId)
+    .first<number>("found");
+  return found === 1;
+}
+
 /** Deletes everything stored about a member. Returns false if there was nothing. */
 export async function deleteMember(db: D1Database, userId: string): Promise<boolean> {
   const results = await db.batch([

@@ -1,14 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addLink, ALICE, BOB, checkButton, command, count, env, linkCommand, mockNetwork, onePlayer,
-  PROFILE, resetDb, send, type Sent,
+  PROFILE, pressButton, resetDb, send, type Sent,
 } from "./helpers.ts";
 
 const NAME = "fake_player";
 
 interface Reply {
   type: number;
-  data?: { content?: string; flags?: number; embeds?: { description?: string }[] };
+  data?: {
+    content?: string;
+    flags?: number;
+    embeds?: { description?: string }[];
+    components?: { components: { custom_id: string; style: number }[] }[];
+  };
 }
 
 async function reply(payload: object): Promise<Reply> {
@@ -139,7 +144,7 @@ describe("/link", () => {
     await send(linkCommand(ALICE, NAME));
     const location = await codeFor(ALICE);
     mockNetwork(async () => {
-      await send(command(ALICE, "unlink"));
+      await send(pressButton(ALICE, "unlink:confirm"));
       return Response.json({ ...PROFILE, location });
     });
     await send(checkButton(ALICE));
@@ -197,15 +202,61 @@ describe("/profile", () => {
 });
 
 describe("/unlink", () => {
-  it("deletes everything about the member and nothing else", async () => {
+  const counts = async (): Promise<number[]> => [
+    await count("links"),
+    await count("cache"),
+    await count("pending"),
+  ];
+
+  async function setUp(): Promise<ReturnType<typeof mockNetwork>> {
     await addLink(BOB, "someone_else");
     await linkFully(ALICE);
-    mockNetwork(onePlayer());
+    const network = mockNetwork(onePlayer());
     await send(command(ALICE, "profile"));
     await send(linkCommand(ALICE, "third_name"));
-    expect([await count("links"), await count("cache"), await count("pending")]).toEqual([2, 2, 1]);
-    expect((await reply(command(ALICE, "unlink"))).data?.content).toContain("deleted");
-    expect([await count("links"), await count("cache"), await count("pending")]).toEqual([1, 0, 0]);
-    expect((await reply(command(ALICE, "unlink"))).data?.content).toContain("nothing to delete");
+    expect(await counts()).toEqual([2, 2, 1]);
+    return network;
+  }
+
+  it("asks first, with a red button and a grey one, and deletes nothing yet", async () => {
+    await setUp();
+    const ask = await reply(command(ALICE, "unlink"));
+    const buttons = ask.data?.components?.[0]?.components;
+    expect(ask.data?.flags).toBe(64);
+    expect(buttons?.map((b) => [b.custom_id, b.style])).toEqual([
+      ["unlink:confirm", 4],
+      ["unlink:cancel", 2],
+    ]);
+    expect(await counts()).toEqual([2, 2, 1]);
+  });
+
+  it("changes nothing when cancelled", async () => {
+    const { sent } = await setUp();
+    await send(pressButton(ALICE, "unlink:cancel"));
+    expect(sent.at(-1)?.content).toContain("nothing was changed");
+    expect(sent.at(-1)?.components).toEqual([]);
+    expect(await counts()).toEqual([2, 2, 1]);
+  });
+
+  it("deletes everything about the member, and nothing else, once confirmed", async () => {
+    const { sent } = await setUp();
+    await send(pressButton(ALICE, "unlink:confirm"));
+    expect(sent.at(-1)?.content).toContain("deleted");
+    expect(sent.at(-1)?.components).toEqual([]);
+    expect(await counts()).toEqual([1, 0, 0]);
+    await send(pressButton(ALICE, "unlink:confirm"));
+    expect(sent.at(-1)?.content).toContain("nothing to delete");
+  });
+
+  it("doesn't ask when nothing is stored", async () => {
+    const answer = await reply(command(ALICE, "unlink"));
+    expect(answer.data?.content).toContain("nothing to delete");
+    expect(answer.data?.components).toBeUndefined();
+  });
+
+  it("asks even when the member only has an unfinished link", async () => {
+    mockNetwork(onePlayer());
+    await send(linkCommand(ALICE, NAME));
+    expect((await reply(command(ALICE, "unlink"))).data?.components).toHaveLength(1);
   });
 });

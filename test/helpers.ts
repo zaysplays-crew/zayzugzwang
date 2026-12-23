@@ -114,9 +114,11 @@ export function command(
 export const linkCommand = (userId: string, username: string): object =>
   command(userId, "link", [{ name: "username", type: 3, value: username }]);
 
-export const checkButton = (userId: string): object => ({
+export const pressButton = (userId: string, customId: string): object => ({
   type: 3,
   guild_id: env.GUILD_ID,
   member: { user: { id: userId } },
-  data: { component_type: 2, custom_id: "link:check" },
+  data: { component_type: 2, custom_id: customId },
 });
+
+export const checkButton = (userId: string): object => pressButton(userId, "link:check");
