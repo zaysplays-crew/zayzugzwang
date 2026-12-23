@@ -26,7 +26,7 @@ type CodeInfo = Pick<Pending, "chess_username" | "code" | "expires_at">;
 function instructions(pending: CodeInfo, note?: string): Message {
   const lines = [
     `Let's check that **\`${pending.chess_username}\`** is yours.`,
-    `1. On Chess.com, open your profile settings.\n2. Put this code in the **Location** box and save:\n\`\`\`${pending.code}\`\`\`3. Come back and tap **Check now**.`,
+    `1. On Chess.com, open your profile settings.\n2. Put this code in the **Location** box and save:\n\`\`\`${pending.code}\`\`\`3. Wait about a minute after saving, then come back and tap **Check now**. Tapping too early can make the wait longer.`,
     `Chess.com keeps copies of profiles, so it can take a few minutes, a few hours, or up to a day to show the change. You don't have to wait here: close Discord and tap **Check now** later. Your code works until <t:${Math.floor(pending.expires_at / 1000)}:f>. If this message disappears, run \`/link\` again to get the same code back.`,
   ];
   if (note) lines.push(note);
