@@ -1,5 +1,5 @@
 import { ButtonStyle, ComponentType } from "discord-api-types/v10";
-import { fetchForLinking } from "../chesscom/client.ts";
+import { checkPlayerExists, fetchForLinking } from "../chesscom/client.ts";
 import { isClosed, normaliseUsername } from "../chesscom/parse.ts";
 import {
   completeLink,
@@ -27,7 +27,7 @@ function instructions(pending: CodeInfo, note?: string): Message {
   const lines = [
     `Let's check that **\`${pending.chess_username}\`** is yours.`,
     `1. On Chess.com, open your profile settings.\n2. Put this code in the **Location** box and save:\n\`\`\`${pending.code}\`\`\`3. Come back and tap **Check now**.`,
-    `Chess.com can take anywhere from a few minutes to a day to show the change. Your code works until <t:${Math.floor(pending.expires_at / 1000)}:f>. If this message disappears, run \`/link\` again to get the same code back.`,
+    `Chess.com keeps copies of profiles, so it can take a few minutes, a few hours, or up to a day to show the change. You don't have to wait here: close Discord and tap **Check now** later. Your code works until <t:${Math.floor(pending.expires_at / 1000)}:f>. If this message disappears, run \`/link\` again to get the same code back.`,
   ];
   if (note) lines.push(note);
   return {
@@ -66,10 +66,7 @@ export async function link(env: Env, userId: string, input: string): Promise<Rep
     kind: "later",
     isPrivate: true,
     work: async () => {
-      const { profile } = await fetchForLinking(env, username);
-      if (isClosed(profile)) {
-        return { content: "That Chess.com account is closed, so it can't be linked." };
-      }
+      await checkPlayerExists(env, username);
       const code = createCode();
       const expiresAt = Date.now() + CODE_LIFETIME_MS;
       await savePending(env.DB, userId, username, code, expiresAt);

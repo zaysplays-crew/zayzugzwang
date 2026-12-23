@@ -76,6 +76,17 @@ async function request(env: Env, path: string, etag: string | null): Promise<Ans
   throw new UnavailableError(`status ${response.status}`);
 }
 
+/**
+ * Checks that a player exists, using the ratings address. The profile address is
+ * left alone on purpose: Chess.com keeps copies of it for hours, so fetching it
+ * before the member has saved their code would store an old copy without the code.
+ */
+export async function checkPlayerExists(env: Env, username: string): Promise<void> {
+  await withGate(env.DB, async () => {
+    await request(env, `${encodeURIComponent(username)}/stats`, null);
+  });
+}
+
 /** Fetches a profile for the linking flow. Nothing is stored. */
 export async function fetchForLinking(
   env: Env,

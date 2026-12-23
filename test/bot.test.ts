@@ -151,10 +151,22 @@ describe("/link", () => {
     const missing = mockNetwork(() => new Response("", { status: 404 }));
     await send(linkCommand(ALICE, NAME));
     expect(missing.sent[0]?.content).toContain("couldn't find that player");
-    const closed = mockNetwork(onePlayer({ ...PROFILE, status: "closed" }));
+  });
+
+  it("refuses a closed account when checking, even with the right code", async () => {
+    mockNetwork(onePlayer());
     await send(linkCommand(ALICE, NAME));
-    expect(closed.sent[0]?.content).toContain("closed");
-    expect(await count("pending")).toBe(0);
+    const location = await codeFor(ALICE);
+    const { sent } = mockNetwork(onePlayer({ ...PROFILE, status: "closed", location }));
+    await send(checkButton(ALICE));
+    expect(sent[0]?.content).toContain("closed");
+    expect(await count("links")).toBe(0);
+  });
+
+  it("leaves the profile address alone until the member has had time to save the code", async () => {
+    const { chessCalls } = mockNetwork(onePlayer());
+    await send(linkCommand(ALICE, NAME));
+    expect(chessCalls).toEqual([`${NAME}/stats`]);
   });
 });
 
