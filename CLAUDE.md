@@ -8,6 +8,7 @@ Discord bot for one server. Links members to their Chess.com accounts and shows 
 - Confirm before anything outward-facing: accounts, Discord applications, inviting the bot, pushing, deploying, registering commands, posting.
 - Don't invent facts about the server, channels, roles or members. Ask.
 - Text members read is plain and friendly, with no jargon.
+- **Never name anything without asking first**: Cloudflare Workers, databases, secrets, routes, Discord apps or commands, repos, branches' public names, domains. Names show up in addresses and are painful to change. Propose names and wait for a yes.
 
 ## Ground rules
 - **Privacy:** opt-in. Store only Discord user ID, Chess.com username, link/code timestamps, the pending code and cached stats. /unlink deletes everything about the member. No real member data in code, tests, fixtures or screenshots.
@@ -31,6 +32,7 @@ Discord bot for one server. Links members to their Chess.com accounts and shows 
 - A row in `links` is the verified flag; unproven links live in `pending`.
 - An unproven link never blocks the real owner. Whoever proves ownership last holds the account.
 - Archives can be several MB and the free plan allows 10 ms CPU, so measure before building on them.
+- Names (agreed): Discord app and bot **ZayZugzwang**; Worker **zayzugzwang** (address `zayzugzwang.zaysplays.workers.dev`); D1 database **zaysplays-chess-bot**, which is only a label in the Cloudflare dashboard because the code uses the binding `DB` and the ID in `wrangler.jsonc`. Renaming the database would mean moving the data, so leave it.
 
 ## Versions
 Pinned to releases at least two weeks old when chosen.
