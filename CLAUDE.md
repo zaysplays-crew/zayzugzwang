@@ -33,6 +33,8 @@ Discord bot for one server. Links members to their Chess.com accounts and shows 
 - An unproven link never blocks the real owner. Whoever proves ownership last holds the account.
 - Archives can be several MB and the free plan allows 10 ms CPU, so measure before building on them.
 - Names (agreed): Discord app and bot **ZayZugzwang**; Worker **zayzugzwang** (address `zayzugzwang.zaysplays.workers.dev`); D1 database **zaysplays-chess-bot**, which is only a label in the Cloudflare dashboard because the code uses the binding `DB` and the ID in `wrangler.jsonc`. Renaming the database would mean moving the data, so leave it.
+- Chess.com caches profiles per Cloudflare location for hours, beyond the advertised 5 s. Never fetch a member's profile before they have saved their code; `/link` uses the ratings address to check that the player exists.
+- Official Chess.com login (OAuth): application to be submitted by the maintainer on 24 Dec 2026. Agreed redirect address: `https://zayzugzwang.zaysplays.workers.dev/oauth/callback`. Do not build the login until Chess.com approves and their guide has been read; the Location code stays as a backup.
 
 ## Versions
 Pinned to releases at least two weeks old when chosen.
